@@ -3,3 +3,5 @@ awesome-generative-ai
 *.xlsx
 *.csv
 *.txt
+
+!requirements.txt
