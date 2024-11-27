@@ -1,0 +1,1 @@
+RDS_CONNECTION_STRING = "mysql+pymysql://username:password@your-rds-endpoint:3306/database_name"
