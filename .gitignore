@@ -1,7 +1,13 @@
 venv
 awesome-generative-ai
+ai-collection
+*.ipynb
+__pycache__
+*.env
 *.xlsx
 *.csv
 *.txt
 
 !requirements.txt
+logs/*.log
+logs/*.log.*
