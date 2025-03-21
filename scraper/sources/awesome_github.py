@@ -5,10 +5,10 @@ import re
 import os
 import subprocess
 import logging
+from urllib.parse import urlparse
+from datetime import datetime 
 
-# Set up logging
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
-logger = logging.getLogger(__name__)
+logger = logging.getLogger()
 
 def download_github():
     if not os.path.exists("awesome-generative-ai"):
@@ -39,9 +39,13 @@ def parse_markdown(content):
     logger.debug("Parsing markdown content...")
     pattern = r'\[([^\]]+)\]\(([^\)]+)\) - (.+)'
     matches = re.findall(pattern, content)
-    return pd.DataFrame(matches, columns=['website_name', 'website_link', 'website_description'])
+    return [(name, url, desc) for name, url, desc in matches]
 
-def collect_github_urls():
+def refine_url(url):
+    parsed_url = urlparse(url)
+    return parsed_url.netloc
+
+def scrape_awesome_github():
     logger.info("Starting URL collection process...")
     
     # Download the GitHub repository
@@ -67,15 +71,26 @@ def collect_github_urls():
     curated_contents = [(titles[i], contents[i]) for i in range(len(titles)) if titles[i] in selected_sections]
     curated_contents = keep_first_appearance(curated_contents)
 
-    # Parse the markdown content and combine into a single DataFrame
-    logger.info("Parsing markdown and creating DataFrame...")
-    df = pd.concat([parse_markdown(content[1]) for content in curated_contents])
+    # Parse the markdown content and combine into a single list
+    logger.info("Parsing markdown and creating list...")
+    all_entries = []
+    for title, content in curated_contents:
+        entries = parse_markdown(content)
+        for entry in entries:
+            all_entries.append((title.strip('# '),) + entry)
+
+    # Create DataFrame and refine URLs
+    df = pd.DataFrame(all_entries, columns=['category', 'website_name', 'website_url', 'website_description'])
+    #df['original_url'] = df['website_url']
+    df['website_url'] = df['website_url'].apply(refine_url)
+    df["scraping_datetime"] = datetime.now()
 
     logger.info(f"URL collection complete. Total URLs collected: {len(df)}")
     return df
 
 if __name__ == "__main__":
-    urls_df = collect_github_urls()
+    urls_df = scrape_awesome_github()
+    print(len(urls_df))
     print(urls_df)
     # Optionally, you can save the DataFrame to a file
-    # urls_df.to_excel('urls_from_awesome.xlsx', index=False)
+    #urls_df.to_csv('awesome_github_urls.csv', index=False)

@@ -1,6 +1,6 @@
 import unittest
 import pandas as pd
-from collect_github_urls import split_sections, keep_first_appearance, parse_markdown, collect_github_urls
+from scrape_awesome_github import split_sections, keep_first_appearance, parse_markdown, scrape_awesome_github
 
 class TestGithubCollector(unittest.TestCase):
 
@@ -23,8 +23,8 @@ class TestGithubCollector(unittest.TestCase):
         self.assertEqual(df.iloc[0]['website_link'], 'https://example.com')
         self.assertEqual(df.iloc[0]['website_description'], 'Description')
 
-    def test_collect_github_urls(self):
-        df = collect_github_urls()
+    def test_scrape_awesome_github(self):
+        df = scrape_awesome_github()
         self.assertIsInstance(df, pd.DataFrame)
         self.assertGreater(len(df), 0)
         self.assertEqual(set(df.columns), {'website_name', 'website_link', 'website_description'})
